@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fitness Planner</title>
+    <style>
+        body { font-family: Arial; background: #f4f6f9; padding: 20px; }
+        .box {
+            background: white; padding: 20px; margin: auto;
+            max-width: 600px; border-radius: 10px;
+            box-shadow: 0 0 10px #ccc; margin-bottom: 20px;
+        }
+        input, textarea, button {
+            width: 100%; margin-top: 10px; padding: 10px;
+        }
+        button {
+            background: #4A90E2; color: white; border: none;
+        }
+        button:hover { background: #357ABD; }
+
+        .modal {
+            display: none; position: fixed;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            top: 0; left: 0;
+        }
+        .content {
+            background: white; margin: 10% auto;
+            padding: 20px; width: 80%; border-radius: 10px;
+        }
+        .close { float: right; cursor: pointer; font-size: 20px; }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Diet & Workout Planner</h2>
+
+    <form action="/recommendations" method="POST">
+        <input name="dietary_preferences" placeholder="Diet" required>
+        <input name="fitness_goals" placeholder="Goal" required>
+        <input name="lifestyle_factors" placeholder="Lifestyle" required>
+        <input name="dietary_restrictions" placeholder="Restrictions" required>
+        <input name="health_conditions" placeholder="Health" required>
+        <textarea name="user_query" placeholder="Your goal..." required></textarea>
+        <button type="submit">Generate</button>
+    </form>
+</div>
+
+{% if recommendations and recommendations.diet_types %}
+<div class="box">
+    <h3>Results</h3>
+    <button onclick="openM('diet')">Diet</button>
+    <button onclick="openM('workout')">Workout</button>
+    <button onclick="openM('breakfast')">Breakfast</button>
+    <button onclick="openM('dinner')">Dinner</button>
+    <button onclick="openM('tips')">Tips</button>
+</div>
+{% endif %}
+
+{% set data = {
+    "diet": recommendations.diet_types,
+    "workout": recommendations.workouts,
+    "breakfast": recommendations.breakfasts,
+    "dinner": recommendations.dinners,
+    "tips": recommendations.additional_tips
+} %}
+
+{% for key, items in data.items() %}
+<div id="{{key}}" class="modal">
+    <div class="content">
+        <span class="close" onclick="closeM('{{key}}')">&times;</span>
+        <h3>{{key}}</h3>
+        <ul>
+            {% for i in items %}
+            <li>{{ i }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endfor %}
+
+<script>
+function openM(id) {
+    document.getElementById(id).style.display = "block";
+}
+function closeM(id) {
+    document.getElementById(id).style.display = "none";
+}
+window.onclick = function(e) {
+    document.querySelectorAll(".modal").forEach(m => {
+        if (e.target == m) m.style.display = "none";
+    });
+}
+</script>
+
+</body>
+</html>
